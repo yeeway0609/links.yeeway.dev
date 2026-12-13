@@ -1,0 +1,68 @@
+---
+import { Image } from 'astro:assets'
+import Icon from '../components/Icon.astro'
+import { profile, getAvatar } from '../lib/profile'
+import '../styles/global.css'
+
+const avatar = getAvatar()
+const description = `${profile.title}｜${profile.bio}`
+---
+
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{profile.name}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.png" />
+    <link rel="canonical" href={Astro.site} />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={profile.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:image" content={new URL(avatar.src, Astro.site)} />
+  </head>
+  <body>
+    <main>
+      <button class="share" type="button" aria-label="分享這個頁面" hidden>
+        <Icon name="share-forward-line" size={20} />
+      </button>
+
+      <header>
+        <Image class="avatar" src={avatar} alt={profile.name} width={192} height={192} loading="eager" />
+        <h1>{profile.name}</h1>
+        <p class="title">{profile.title}</p>
+        <p class="bio">{profile.bio}</p>
+      </header>
+
+      <ul class="links">
+        {
+          profile.links.map((link) => (
+            <li>
+              <a href={link.url} target={link.url.startsWith('http') ? '_blank' : undefined} rel="noopener">
+                <Icon name={link.icon} />
+                <span>{link.label}</span>
+                <Icon name="arrow-right-up-line" size={18} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <a class="save-contact" href="/contact.vcf" download="alex-su.vcf">
+        <Icon name="user-add-line" size={20} />
+        <span>加入聯絡人</span>
+      </a>
+    </main>
+
+    <script is:inline>
+      const share = document.querySelector('.share')
+      if (navigator.share) {
+        share.hidden = false
+        share.addEventListener('click', () => navigator.share({ title: document.title, url: location.href }).catch(() => {}))
+      }
+    </script>
+  </body>
+</html>

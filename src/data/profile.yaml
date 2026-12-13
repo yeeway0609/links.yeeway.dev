@@ -1,0 +1,40 @@
+# links.yeeway.dev 的所有內容都在這裡。
+# 字串一律加引號；icon 名稱來自 Remix Icon（https://remixicon.com），例如 "github-fill"。
+
+name: "蘇奕幃 Alex Su"
+title: "Software Engineer @ ARDGE 開端智能"
+bio: "全端工程師，專注 AI 應用落地與 Agent-native 開發。GDG Taipei Organizer、前 GDSC NCKU Lead。"
+avatar: "./avatar.jpeg" # 相對於這個檔案
+
+# 「加入聯絡人」按鈕下載的 vCard 內容
+contact:
+  firstName: "奕幃"
+  lastName: "蘇"
+  nickname: "Alex"
+  email: "hi@yeeway.dev"
+  organization: "ARDGE 開端智能"
+  role: "Software Engineer"
+  url: "https://yeeway.dev"
+
+links:
+  - label: "個人網站"
+    url: "https://yeeway.dev"
+    icon: "global-line"
+  - label: "Email"
+    url: "mailto:hi@yeeway.dev"
+    icon: "mail-line"
+  - label: "GitHub"
+    url: "https://github.com/yeeway0609"
+    icon: "github-fill"
+  - label: "LinkedIn"
+    url: "https://www.linkedin.com/in/yi-wei-su"
+    icon: "linkedin-box-fill"
+  - label: "Instagram"
+    url: "https://www.instagram.com/yeeway_0609/"
+    icon: "instagram-line"
+  - label: "Discord"
+    url: "https://discord.com/users/388961699488595968"
+    icon: "discord-fill"
+  - label: "Spotify"
+    url: "https://open.spotify.com/user/316mp4peyke2yfbklasiigreqyfq"
+    icon: "spotify-fill"

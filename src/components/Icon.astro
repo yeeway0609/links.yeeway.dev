@@ -1,0 +1,19 @@
+---
+// 在 build 時把 Remix Icon 轉成內嵌 SVG，瀏覽器不需要載入任何 icon 字型或 JS
+import icons from '@iconify-json/ri/icons.json'
+import { getIconData, iconToSVG, iconToHTML } from '@iconify/utils'
+
+interface Props {
+  name: string
+  size?: number
+}
+
+const { name, size = 22 } = Astro.props
+const data = getIconData(icons, name)
+if (!data) throw new Error(`找不到 icon「${name}」，請到 https://remixicon.com 確認名稱`)
+
+const { attributes, body } = iconToSVG(data, { height: size, width: size })
+const svg = iconToHTML(body, { ...attributes, 'aria-hidden': 'true', fill: 'currentColor' })
+---
+
+<Fragment set:html={svg} />
