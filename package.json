@@ -2,6 +2,7 @@
   "name": "links.yeeway.dev",
   "type": "module",
   "private": true,
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
