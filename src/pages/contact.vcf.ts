@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro'
-import { profile } from '../lib/profile'
+import { profile } from '../profile'
 
 const escape = (value: string) => value.replace(/[\\,;]/g, (c) => `\\${c}`).replace(/\n/g, '\\n')
 

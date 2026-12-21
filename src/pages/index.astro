@@ -1,11 +1,15 @@
 ---
 import { Image } from 'astro:assets'
 import Icon from '../components/Icon.astro'
-import { profile, getAvatar } from '../lib/profile'
-import '../styles/global.css'
+import { profile, getAvatar } from '../profile'
+import QRCode from 'qrcode'
+import '../global.css'
 
 const avatar = getAvatar()
-const description = `${profile.title}｜${profile.bio}`
+const description = profile.bio
+const pageUrl = Astro.site!.href
+const displayUrl = pageUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')
+const qrSvg = await QRCode.toString(pageUrl, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#1c1917', light: '#ffffff' } })
 ---
 
 <!doctype html>
@@ -26,14 +30,18 @@ const description = `${profile.title}｜${profile.bio}`
   </head>
   <body>
     <main>
-      <button class="share" type="button" aria-label="分享這個頁面" hidden>
-        <Icon name="share-forward-line" size={20} />
-      </button>
+      <div class="toolbar">
+        <button class="icon-button" type="button" data-action="qr" aria-label="顯示 QR code">
+          <Icon name="qr-code-line" size={20} />
+        </button>
+        <button class="icon-button" type="button" data-action="share" aria-label="分享這個頁面">
+          <Icon name="share-forward-line" size={20} />
+        </button>
+      </div>
 
       <header>
         <Image class="avatar" src={avatar} alt={profile.name} width={192} height={192} loading="eager" />
         <h1>{profile.name}</h1>
-        <p class="title">{profile.title}</p>
         <p class="bio">{profile.bio}</p>
       </header>
 
@@ -43,7 +51,10 @@ const description = `${profile.title}｜${profile.bio}`
             <li>
               <a href={link.url} target={link.url.startsWith('http') ? '_blank' : undefined} rel="noopener">
                 <Icon name={link.icon} />
-                <span>{link.label}</span>
+                <span class="text">
+                  <span>{link.label}</span>
+                  {link.subtitle && <small>{link.subtitle}</small>}
+                </span>
                 <Icon name="arrow-right-up-line" size={18} />
               </a>
             </li>
@@ -57,12 +68,45 @@ const description = `${profile.title}｜${profile.bio}`
       </a>
     </main>
 
-    <script is:inline>
-      const share = document.querySelector('.share')
-      if (navigator.share) {
-        share.hidden = false
-        share.addEventListener('click', () => navigator.share({ title: document.title, url: location.href }).catch(() => {}))
+    <dialog class="qr-dialog" aria-label="QR code" closedby="any">
+      <button class="icon-button close" type="button" data-action="close" aria-label="關閉">
+        <Icon name="close-line" size={20} />
+      </button>
+      <div class="qr" set:html={qrSvg} />
+      <p class="qr-name">{profile.name}</p>
+      <p class="qr-url">{displayUrl}</p>
+    </dialog>
+
+    <div class="toast" role="status" aria-live="polite"></div>
+
+    <script is:inline define:vars={{ pageUrl }}>
+      const dialog = document.querySelector('.qr-dialog')
+      const toast = document.querySelector('.toast')
+      let toastTimer
+
+      function showToast(message) {
+        toast.textContent = message
+        toast.classList.add('visible')
+        clearTimeout(toastTimer)
+        toastTimer = setTimeout(() => toast.classList.remove('visible'), 2000)
       }
+
+      document.querySelector('[data-action="qr"]').addEventListener('click', () => dialog.showModal())
+      document.querySelector('[data-action="close"]').addEventListener('click', () => dialog.close())
+      dialog.addEventListener('click', (e) => e.target === dialog && dialog.close())
+
+      document.querySelector('[data-action="share"]').addEventListener('click', async () => {
+        if (navigator.share) {
+          navigator.share({ title: document.title, url: pageUrl }).catch(() => {})
+          return
+        }
+        try {
+          await navigator.clipboard.writeText(pageUrl)
+          showToast('已複製連結')
+        } catch {
+          showToast(pageUrl)
+        }
+      })
     </script>
   </body>
 </html>
